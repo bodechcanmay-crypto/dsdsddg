@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tuyển Sinh Công An</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,sans-serif;}
+body{
+    background:#f2f4f8;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+}
+
+/* ===== BANNER ===== */
+.top-banner{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:20px;
+    background:url('https://picsum.photos/800/400') center/cover;
+    position:relative;
+    color:white;
+}
+.top-banner::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+}
+.top-banner *{position:relative; z-index:1;}
+.logo{width:70px; height:70px; border-radius:50%; border:3px solid white;}
+.text .small{font-size:14px; color:gold; white-space:nowrap;}
+.text .big{font-size:20px; font-weight:bold;}
+
+/* ===== MENU ===== */
+nav{
+    display:flex;
+    justify-content:space-around;
+    background:rgba(0,47,108,0.95);
+    backdrop-filter:blur(10px);
+    padding:14px;
+    position:sticky;
+    top:0;
+    z-index:1000;
+}
+nav a{color:white; text-decoration:none; font-weight:600;}
+
+/* ===== OVERLAY ===== */
+.overlay{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.3);
+    backdrop-filter:blur(5px);
+    display:none;
+    z-index:998;
+}
+
+/* ===== DROPDOWN ===== */
+.dropdown{position:relative;}
+.dropdown-menu{
+    position:absolute;
+    top:45px;
+    right:0;
+    background:white;
+    border-radius:14px;
+    width:200px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    transform:translateY(-10px);
+    opacity:0;
+    pointer-events:none;
+    transition:0.25s;
+}
+.dropdown-menu.show{
+    transform:translateY(0);
+    opacity:1;
+    pointer-events:auto;
+}
+.dropdown-menu::before{
+    content:"";
+    position:absolute;
+    top:-10px;
+    right:25px;
+    border:6px solid transparent;
+    border-bottom-color:white;
+}
+.dropdown-menu a{
+    display:block;
+    padding:12px;
+    color:#333;
+    text-decoration:none;
+    border-bottom:1px solid #eee;
+}
+
+/* ===== PAGE ===== */
+.page{display:none;animation:fade 0.3s ease;}
+.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ===== CONTENT ===== */
+.container{padding:12px; flex:1;}
+.card{
+    background:white;
+    padding:15px;
+    margin-bottom:12px;
+    border-radius:14px;
+    box-shadow:0 6px 15px rgba(0,0,0,0.08);
+}
+.back{
+    margin-bottom:10px;
+    color:#007bff;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* ===== FOOTER ===== */
+.footer{
+    text-align:center;
+    padding:15px;
+    font-size:13px;
+    color:#666;
+    margin-top:auto;
+}
+
+/* ===== CHAT ===== */
+.chat-button{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    width:60px;
+    height:60px;
+    background:#0084ff;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:0.3s;
+    z-index:9999;
+}
+.chat-button i{color:white; font-size:26px;}
+.chat-button.ring{animation:ring 0.4s;}
+@keyframes ring{0%{transform:rotate(0deg);}25%{transform:rotate(15deg);}50%{transform:rotate(-15deg);}75%{transform:rotate(15deg);}100%{transform:rotate(0deg);}}
+
+.chat-modal{
+    position:fixed;
+    bottom:100px;
+    right:20px;
+    width:320px;
+    max-height:400px;
+    background:white;
+    border-radius:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    display:none;
+    flex-direction:column;
+    z-index:9999;
+    overflow:hidden;
+    animation:fade 0.3s ease;
+}
+.chat-modal.show{display:flex;}
+.chat-box{display:flex;flex-direction:column;height:100%;}
+.chat-header{
+    background:#0084ff;
+    color:white;
+    font-weight:bold;
+    padding:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.chat-header .status{font-weight:normal; font-size:12px;}
+.chat-header button{
+    background:transparent;
+    border:none;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+.chat-body{
+    flex:1;
+    padding:0;
+}
+.chat-body iframe{
+    width:100%;
+    height:100%;
+    border:none;
+}
+.chat-footer{
+    background:#f1f1f1;
+    padding:8px;
+    text-align:right;
+}
+.chat-footer button{
+    background:#0084ff;
+    color:white;
+    border:none;
+    border-radius:6px;
+    padding:5px 10px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- BANNER -->
+<div class="top-banner">
+    <img class="logo" src="https://picsum.photos/100">
+    <div class="text">
+        <div class="small">Phòng tổ chức cán bộ - Công an tỉnh Thái Nguyên</div>
+        <div class="big">CỔNG THÔNG TIN TUYỂN SINH</div>
+    </div>
+</div>
+
+<div id="overlay" class="overlay" onclick="closeMenu()"></div>
+
+<!-- MENU -->
+<nav>
+    <a href="#" onclick="showPage('home')">Trang chủ</a>
+    <a href="#" onclick="showPage('info')">Thông tin</a>
+
+    <div class="dropdown">
+        <a href="#" onclick="toggleMenu()">Tiện ích ⌄</a>
+        <div id="dropdownMenu" class="dropdown-menu">
+            <a href="#" onclick="goPage('healthPage')">💪 Tiêu chuẩn sức khỏe</a>
+            <a href="#" onclick="goPage('schoolsPage')">🏫 Danh sách trường</a>
+        </div>
+    </div>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+    <div class="container">
+        <div class="card">
+            <h3>📢 Thông báo</h3>
+            <p>Chào mừng đến với hệ thống tuyển sinh công an.</p>
+        </div>
+    </div>
+</div>
+
+<!-- INFO -->
+<div id="info" class="page">
+    <div class="container">
+        <div class="card">
+            <h3>🎯 Thông tin tuyển sinh</h3>
+            <p>
+            - Tốt nghiệp THPT<br>
+            - Đủ điều kiện chính trị<br>
+            - Sức khỏe đạt chuẩn
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- HEALTH -->
+<div id="healthPage" class="page">
+    <div class="container">
+        <div class="back" onclick="showPage('home')">← Quay lại</div>
+
+        <div class="card">
+            <h3>💪 Tiêu chuẩn sức khỏe CAND</h3>
+            <p><b>Quy định mới nhất:</b> Theo Thông tư 62/2023/TT-BCA của Bộ Công an về tiêu chuẩn sức khỏe và khám sức khỏe đối với lực lượng Công an nhân dân.</p>
+            <p style="color:#888;font-size:13px;">18/01/2024</p>
+        </div>
+
+        <div class="card">
+            <h3>📌 Tiêu chuẩn chung</h3>
+            <p>
+            - Sức khỏe loại 1 hoặc loại 2<br>
+            - Nam: cao từ 1m64 → 1m95<br>
+            - Nữ: cao từ 1m58 → 1m80<br>
+            - Thị lực: mỗi mắt ≥ 9/10, tổng ≥ 18/10<br>
+            - Nếu cận/viễn: không quá 3 độ<br>
+            - Loạn thị: dưới 1 độ<br>
+            - Đáp ứng các chỉ số đặc thù
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>🎯 Tiêu chuẩn tuyển sinh đặc thù</h3>
+            <p>
+            - Dân tộc thiểu số:<br>
+              + Nam: từ 1m62<br>
+              + Nữ: từ 1m56<br><br>
+            - Đối tượng ưu tiên:<br>
+              + Nam: từ 1m60<br>
+              + Nữ: từ 1m55<br><br>
+            - Tốt nghiệp đại học (CNTT, kỹ thuật…):<br>
+              + Nam: từ 1m62<br>
+              + Nữ: từ 1m56<br><br>
+            - Tuyển thẳng THPT:<br>
+              + Nam: từ 1m55<br>
+              + Nữ: từ 1m50
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>🪖 Nghĩa vụ CAND</h3>
+            <p>
+            - Sức khỏe loại 1 hoặc 2<br>
+            - Một số trường hợp có thể nhận loại 3 (≤20%)<br>
+            - Không nhận nếu:<br>
+              + Cận ≥ 1.5 độ<br>
+              + Loạn ≥ 1 độ<br>
+              + Ảnh hưởng thẩm mỹ / vận động
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>🚫 Điều kiện loại trừ</h3>
+            <p>
+            - Không sử dụng ma túy<br>
+            - Không xăm hình (trừ xăm thẩm mỹ nhỏ)<br>
+            - Không sẹo lồi vùng lộ diện<br>
+            - Không bấm khuyên nhiều vị trí<br>
+            - Không tóc nhuộm, dị dạng<br><br>
+            ⚠️ Không tuyển nếu có hình xăm phản cảm, lộ diện hoặc quá lớn
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<!-- SCHOOL -->
+<div id="schoolsPage" class="page">
+    <div class="container">
+        <div class="back" onclick="showPage('home')">← Quay lại</div>
+        <div class="card">
+            <h3>🏫 Danh sách trường CAND</h3>
+            <ul>
+                <li>Học viện An ninh Nhân dân – Khối A, A1, C</li>
+                <li>Học viện Cảnh sát Nhân dân – Khối A, A1, C</li>
+                <li>Trường Cao đẳng CSND I – Khối A, C</li>
+                <li>Trường Cao đẳng CSND II – Khối A, C</li>
+                <li>Trường Trung cấp CSND – Khối A, C</li>
+                <li>Trường CAND tại TP.HCM – Khối A, C</li>
+                <li>Trường CAND tại Hà Nội – Khối A, C</li>
+                <li>Trường CAND tại Đà Nẵng – Khối A, C</li>
+                <li>Trường CAND tại Nghệ An – Khối A, C</li>
+                <li>Trường CAND tại Cần Thơ – Khối A, C</li>
+                <li>Trường CAND tại Hải Phòng – Khối A, C</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    © 2026 Công an tỉnh Thái Nguyên
+</div>
+
+<!-- CHAT -->
+<div class="chat-button" id="chatBtn">
+    <i class="fa-solid fa-comment-dots" id="chatIcon"></i>
+</div>
+
+<div class="chat-modal" id="chatModal">
+    <div class="chat-box">
+        <div class="chat-header">
+            <span>🤖 Trợ lý AI</span>
+            <span class="status">🟢 Đang online</span>
+            <button onclick="closeChat()">✖</button>
+        </div>
+        <div class="chat-body">
+            <iframe src="https://tr-l-o-h-tr-tuy-n-sinh-cand-ph-ng-t-ch-c-c-n-b-c-778501606982.us-west1.run.app/"></iframe>
+        </div>
+        <div class="chat-footer">
+            <button onclick="closeChat()">⬅️ Quay lại</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+}
+
+function toggleMenu(){
+    let menu = document.getElementById("dropdownMenu");
+    let overlay = document.getElementById("overlay");
+    if(menu.classList.contains("show")){
+        closeMenu();
+    }else{
+        menu.classList.add("show");
+        overlay.style.display="block";
+    }
+}
+
+function closeMenu(){
+    document.getElementById("dropdownMenu").classList.remove("show");
+    document.getElementById("overlay").style.display="none";
+}
+
+function goPage(page){
+    closeMenu();
+    showPage(page);
+}
+
+/* CHAT */
+const chatBtn = document.getElementById("chatBtn");
+const chatModal = document.getElementById("chatModal");
+const chatIcon = document.getElementById("chatIcon");
+
+chatBtn.onclick = function(){
+    chatBtn.classList.add("ring");
+    setTimeout(()=>{chatBtn.classList.remove("ring");},400);
+
+    chatModal.classList.toggle("show");
+    if(chatModal.classList.contains("show")){
+        chatIcon.classList.remove("fa-comment-dots");
+        chatIcon.classList.add("fa-xmark");
+    }else{
+        chatIcon.classList.remove("fa-xmark");
+        chatIcon.classList.add("fa-comment-dots");
+    }
+}
+
+function closeChat(){
+    chatModal.classList.remove("show");
+    chatIcon.classList.remove("fa-xmark");
+    chatIcon.classList.add("fa-comment-dots");
+}
+</script>
+
+</body>
+</html>
